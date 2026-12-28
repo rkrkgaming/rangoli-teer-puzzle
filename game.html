@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4a0e17">
+<title>Rangoli Teer Puzzle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:#3a0a12;color:#fff3dc;font-family:"Noto Sans Devanagari","Hind","Mangal",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:fixed;inset:0;width:100%;max-width:560px;margin:0 auto;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6b1622 0,#4a0e17 55%,#330810 100%)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;overflow:hidden;padding:calc(66px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:#4a0e17;background:linear-gradient(180deg,#fffaf0,#ffe9bd 45%,#f5cf8a);border-radius:18px;min-height:56px;font-size:21px;padding:6px 14px;box-shadow:0 5px 0 #b9894a,0 10px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -4px 7px rgba(160,95,25,.35);text-shadow:0 1px 0 rgba(255,255,255,.7);transition:transform .06s,box-shadow .06s,filter .15s}
+button:hover{filter:brightness(1.06)}
+button:active{transform:scale(.99);box-shadow:0 1px 0 #b9894a,0 4px 8px rgba(0,0,0,.4),inset 0 2px 6px rgba(120,70,10,.35)}
+button:focus-visible{outline:4px solid #7fd6ff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.gold{background:linear-gradient(180deg,#ffe98a,#ffc21f 48%,#f09a00);color:#4a2a00;box-shadow:0 5px 0 #a86a00,0 10px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(150,80,0,.4)}
+.pink{background:linear-gradient(180deg,#ff8fb8,#e83e77 48%,#c2184f);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 5px 0 #98214a,0 10px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -4px 7px rgba(120,10,50,.45)}
+.green{background:linear-gradient(180deg,#7ed492,#2f8f4e 48%,#1e6e38);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 5px 0 #1b5a30,0 10px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -4px 7px rgba(10,70,30,.45)}
+.bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.icon{width:60px;font-size:28px;padding:0;flex:none}
+h1{font-size:clamp(30px,9vw,46px);color:#ffc21f;text-align:center;line-height:1.15}
+h2{font-size:27px;color:#ffd978;text-align:center;line-height:1.4}
+#home{justify-content:center;gap:clamp(7px,1.4vh,13px);overflow:hidden}
+#home>button{width:min(330px,92%);flex:none;min-height:clamp(47px,7vh,58px);font-size:clamp(18px,5.4vw,21px)}
+#home #playBtn{font-size:clamp(27px,8vw,34px);min-height:clamp(60px,9vh,76px)}
+#logo{width:min(150px,38vw,16vh);flex:none}
+#levels .grid{width:100%;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:12px 4px 20px;align-content:start;-webkit-overflow-scrolling:touch}
+.lv{min-height:70px;font-size:25px;padding:2px;line-height:1.2}
+.lv small{display:block;font-size:15px;color:#b4541a;letter-spacing:1px}
+.lv:disabled{background:#8d6a62;box-shadow:0 4px 0 #5b403b}
+.lv.cur{background:#ffc21f}
+#title{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 140px);font-size:21px;font-weight:800;color:#ffd978;text-align:center;line-height:1.2;background:rgba(58,10,18,.55);border-radius:999px;padding:5px 16px;pointer-events:none;white-space:nowrap}
+#title small{display:block;font-size:14px;color:#fff3dc;font-weight:600}
+#wrap{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{touch-action:none;cursor:pointer;display:block}
+#msg{height:30px;flex:none;overflow:hidden;font-size:19px;text-align:center;line-height:1.5}
+#tools{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:8px}
+#tools button{min-height:66px;font-size:20px;line-height:1.3}
+#tools small{display:block;font-size:14px}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,3,8,.82);z-index:5;padding:14px}
+.modal.on{display:flex}
+.card{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;background:linear-gradient(180deg,#7a1a28,#5c121d 40%,#470c16);box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,220,160,.35);width:100%;max-width:370px;max-height:100%;overflow-y:auto;border:3px solid #ffc21f;border-radius:26px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.card button{width:100%;flex:none}
+.card p{font-size:20px;line-height:1.55}
+#stars{font-size:46px;color:#ffc21f;letter-spacing:8px;line-height:1.1}
+#diya{width:150px;height:130px;position:relative;flex:none}
+#diya svg{position:relative;width:100%;height:100%}
+#glow{position:absolute;left:-15px;top:-45px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,60,.75),rgba(255,120,30,.25) 40%,transparent 70%);animation:glow 1.6s ease-in-out infinite alternate}
+#flame{transform-origin:75px 62px;animation:flick .45s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.6;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+@keyframes flick{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#ad{z-index:10;background:rgba(0,0,0,.95)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#fff0d2;color:#4a0e17;font-weight:700;font-size:18px;border-radius:14px;padding:10px 16px;width:max-content;max-width:90%;text-align:center;z-index:9;display:none}
+textarea{width:100%;height:120px;font:inherit;font-size:17px;border-radius:12px;padding:8px;user-select:text;-webkit-user-select:text}
+.cornerBtn{position:absolute;top:calc(10px + env(safe-area-inset-top));z-index:4}
+.cornerLeft{left:10px}.cornerRight{right:10px}
+#verBadge{position:absolute;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:13px;font-weight:700;color:#ffd978;opacity:.85;pointer-events:none;z-index:4}
+.gearBtn{width:52px;height:52px;min-height:52px;border-radius:50%;font-size:27px;padding:0;display:flex;align-items:center;justify-content:center}
+.backBtn{width:52px;height:52px;min-height:52px;border-radius:50%;font-size:26px;padding:0;display:flex;align-items:center;justify-content:center}
+.screenTitle{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 140px);white-space:nowrap}
+#profileBtn{width:auto;max-width:46vw;min-height:48px;height:48px;border-radius:999px;font-size:16px;padding:4px 14px 4px 6px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap}
+#profileBtn img,#dpPreview{border-radius:50%;object-fit:cover;flex:none}
+#profileBtn img{width:36px;height:36px;border:2px solid #ffc21f;display:none}
+#dpPreview{width:104px;height:104px;border:4px solid #ffc21f;box-shadow:0 6px 16px rgba(0,0,0,.4);background:#fff0d2}
+#dpFallback{width:104px;height:104px;border-radius:50%;border:4px solid #ffc21f;background:radial-gradient(circle at 35% 30%,#ffe9b0,#e08a3c);display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.dpWrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.row{width:100%;display:flex;gap:9px}.row button{flex:1}
+.seg{display:flex;gap:9px;width:100%}.seg button{flex:1;opacity:.55}.seg button.sel{opacity:1;outline:3px solid #ffc21f}
+input[type=text]{width:100%;font:inherit;font-size:20px;padding:13px 15px;border-radius:15px;border:2px solid #b9894a;background:#fffaf0;color:#4a0e17;box-shadow:inset 0 3px 7px rgba(120,70,10,.25);user-select:text;-webkit-user-select:text}
+.note{font-size:16px!important;color:#ffd9a0}
+@media (max-width:340px){#tools button{font-size:17px;padding:4px}#tools small{font-size:12px}}
+@media (max-height:620px){#home{gap:7px}#logo{width:min(84px,24vw,12vh)}#diya{height:96px}}
+@media (orientation:landscape) and (max-height:500px){
+#app{max-width:900px}
+#game.on{display:grid;grid-template-columns:1fr 250px;grid-template-rows:auto auto 1fr;column-gap:10px}
+#wrap{grid-column:1;grid-row:1/4;height:100%}
+#title{grid-column:2;grid-row:1}
+#msg{grid-column:2;grid-row:2}
+#tools{grid-column:2;grid-row:3;align-self:end;grid-template-columns:1fr;gap:8px}
+#tools button{min-height:56px}
+#tools small{display:none}
+}
+@media (prefers-reduced-motion:reduce){#glow,#flame{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="screen on" id="home">
+    <button id="profileBtn" class="cornerBtn cornerLeft"><img id="profileDp" alt=""><span id="profileName">👤 Guest</span></button><button class="cornerBtn cornerRight gearBtn" id="settingsBtn" aria-label="Settings">⚙️</button>
+    <svg id="logo" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <h1 id="homeTitle">Rangoli<br>Teer Puzzle</h1>
+    <button class="gold" id="playBtn">▶ Play</button>
+    <button class="pink" id="dailyBtn">Daily Challenge</button>
+    <button id="levelsBtn">Levels</button>
+    <button class="green" id="modeBtn"></button>
+    <button id="howBtn">How to Play</button>
+    <button id="soundBtn"></button>
+    <div id="verBadge">v1.4</div>
+  </section>
+
+  <section class="screen" id="levels">
+    <button class="cornerBtn cornerLeft backBtn" data-home aria-label="Back">←</button><h2 class="screenTitle" id="levelsTitle">Choose a Level</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="screen" id="game">
+    <button class="cornerBtn cornerLeft backBtn" data-home aria-label="Back">←</button>
+    <div id="title"></div>
+    <button class="cornerBtn cornerRight gearBtn" id="settingsBtn2" aria-label="Settings">⚙️</button>
+    <div id="wrap"><canvas id="board" tabindex="0" aria-label="Rangoli Teer Puzzle board"></canvas></div>
+    <div id="msg" aria-live="polite"></div>
+    <div id="tools">
+      <button id="undoBtn">↶ Undo<small>Last move</small></button>
+      <button class="gold" id="hintBtn">💡 Hint<small id="hintCount"></small></button>
+      <button id="restartBtn">⟳ Restart<small>Start again</small></button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="win"><div class="card">
+  <div id="diya"><div id="glow"></div>
+    <svg viewBox="0 0 150 130" aria-hidden="true">
+      <path id="flame" d="M75 8C93 32 94 62 75 64C56 62 57 36 75 8Z" fill="#ffb01f"/>
+      <path d="M75 34C83 46 83 60 75 61C67 60 67 46 75 34Z" fill="#fff3a8"/>
+      <path d="M14 66Q75 84 136 66Q122 118 75 118Q28 118 14 66Z" fill="#c4562b"/>
+      <path d="M14 66Q75 84 136 66" fill="none" stroke="#ffc21f" stroke-width="5"/>
+      <g fill="#fff0d2"><circle cx="48" cy="92" r="4"/><circle cx="75" cy="98" r="5"/><circle cx="102" cy="92" r="4"/></g>
+    </svg>
+  </div>
+  <h1 id="winTitle">Well Done!</h1>
+  <div id="stars"></div>
+  <p id="winText"></p>
+  <button class="gold" id="nextBtn"></button>
+  <button class="green" id="shareBtn">Challenge Your Friends</button>
+  <button id="againBtn">Play Again</button>
+  <button id="winHome">Home</button>
+</div></div>
+
+<div class="modal" id="ask"><div class="card">
+  <h2 id="askTitle">Free Hint</h2>
+  <p id="askText">Watch a short ad and get one hint.</p>
+  <button class="gold" id="adYes">Watch Ad</button>
+  <button id="adNo">Not Now</button>
+</div></div>
+
+<div class="modal" id="copyBox"><div class="card">
+  <p id="copyLabel">Press and hold this message to copy it:</p>
+  <textarea id="copyText" readonly></textarea>
+  <button id="copyClose">OK</button>
+</div></div>
+
+<div class="modal" id="settings"><div class="card">
+  <h2 id="setTitle">⚙️ Settings</h2>
+  <button id="setSound"></button>
+  <button id="setVibe"></button>
+  <p id="langLabel">Language</p>
+  <div class="seg"><button id="langEn">English</button><button id="langHi">हिंदी</button></div>
+  <button id="setHow">How to Play</button>
+  <button id="setProfile">👤 Profile</button>
+  <button class="pink" id="resetBtn">Reset Progress</button>
+  <button class="gold" id="settingsClose">Close</button>
+</div></div>
+
+<div class="modal" id="profile"><div class="card">
+  <h2 id="profTitle">👤 Profile</h2>
+  <p id="profText">Write your name. It stays only on this phone — no password, nothing is sent anywhere.</p>
+  <div class="dpWrap"><div id="dpFallback">👤</div><img id="dpPreview" alt="Profile photo" style="display:none">
+  <div class="row"><button id="dpChoose">📷 Choose Photo</button><button id="dpRemove">Remove</button></div></div>
+  <input type="file" id="dpInput" accept="image/*" style="display:none">
+  <input type="text" id="nameInput" maxlength="24" placeholder="Your name" autocomplete="off">
+  <button class="gold" id="saveName">Save Name</button>
+  <button id="googleBtn">Sign in with Google</button>
+  <p class="note" id="googleMsg"></p>
+  <button id="profileClose">Close</button>
+</div></div>
+
+<div class="modal" id="how"><div class="card">
+  <h2 id="howTitle">How to Play</h2>
+  <p id="howText">Tap an arrow whose path is clear — it will fly out. If the path is blocked, the arrow shakes. Remove all arrows to finish the level. Use Hint if you get stuck, Undo to take back a move, and finish fast with no hints to win 3 stars!</p>
+  <button class="gold" id="howClose">Got It!</button>
+</div></div>
+
+<div class="modal" id="ad"><div class="card"><h2 id="adTitle">Advertisement</h2><p id="adText">Just a moment…</p></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ===== Ad hooks: replace the bodies with a real AdMob / H5 / CrazyGames SDK ===== */
+function fakeAd(done){
+  const el=document.getElementById('ad');
+  el.classList.add('on');
+  setTimeout(()=>{el.classList.remove('on');done()},1000);
+}
+/* callback(true) only when the reward was earned */
+function showRewardedAd(callback){fakeAd(()=>callback(true))}
+/* returns a Promise that resolves when the ad closes */
+function showInterstitial(){return new Promise(resolve=>fakeAd(resolve))}
+
+/* ===== Level generator ===== */
+const DX=[0,1,0,-1],DY=[-1,0,1,0];            // up, right, down, left
+const COLORS=[ // sindoor, mehndi, haldi, gulabi: [light, main, dark side]
+ ['#ff8a6a','#d9261c','#76100b'],['#8fdc6a','#2f8a2c','#124516'],['#fff08a','#ffbb00','#9a5c00'],['#ff9cc6','#e8327f','#820f45']];
+/* Hand-drawn rangoli shapes; arrow directions are generated. */
+const SHAPES={
+ 5:["..#../.###./##.##/.###./..#..",
+    "..#../.###./#####/.###./..#..",
+    ".###./#...#/#.#.#/#...#/.###.",
+    "..#../..#../#####/..#../.###."],
+ 6:[".####./######/##..##/##..##/######/.####.",
+    ".####./##..##/######/######/##..##/.####.",
+    ".####./######/######/######/######/.####."],
+ 7:[".##.##./#######/##.#.##/.#####./##.#.##/#######/.##.##.",
+    ".#####./##.#.##/#######/.##.##./#######/##.#.##/.#####.",
+    ".#####./#######/###.###/##...##/###.###/#######/.#####.",
+    ".#####./#######/#######/#######/#######/#######/.#####."],
+ 8:[".######./###..###/##....##/#..##..#/#..##..#/##....##/###..###/.######.",
+    ".##..##./########/##.##.##/..####../..####../##.##.##/########/.##..##.",
+    "..####../.######./########/###..###/###..###/########/.######./..####.."],
+ 9:["....#..../..#####../.###.###./.##...##./###.#.###/.##...##./.###.###./..#####../....#....",
+    "...###.../.#######./.###.###./###...###/##.....##/###...###/.###.###./.#######./...###...",
+    ".#######./##.....##/#.#####.#/#.#...#.#/#.#.#.#.#/#.#...#.#/#.#####.#/##.....##/.#######.",
+    ".##...##./####.####/###.#.###/.##.#.##./..#####../.##.#.##./###.#.###/####.####/.##...##."]
+};
+/* Daily shapes: 6x6, never more than 24 arrows */
+const DAILY=["..##../.####./##..##/##..##/.####./..##..",".#..#./######/.####./.####./######/.#..#.",
+ "..##../.####./######/######/.####./..##..",".####./#....#/#.##.#/#.##.#/#....#/.####."];
+
+function rng(seed){
+  let a=seed>>>0;
+  return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
+function clearPath(cells,n,i,d){
+  let x=i%n+DX[d],y=(i/n|0)+DY[d];
+  while(x>=0&&y>=0&&x<n&&y<n){if(cells[y*n+x]>=0)return false;x+=DX[d];y+=DY[d]}
+  return true;
+}
+/* Removing an arrow never blocks another, so greedy removal is a complete solver. */
+function solve(board,n){
+  const c=board.slice(),order=[];let left=c.filter(v=>v>=0).length,waves=0,firstFree=0;
+  while(left){
+    const free=[];
+    for(let i=0;i<c.length;i++)if(c[i]>=0&&clearPath(c,n,i,c[i]))free.push(i);
+    if(!free.length)return null;
+    if(!waves)firstFree=free.length;
+    for(const i of free){c[i]=-1;order.push(i)}
+    left-=free.length;waves++;
+  }
+  return{order,waves,firstFree};
+}
+/* Build backwards from the solution: repeatedly take out a cell that can leave
+   right now and give it that direction. Cells taken earlier become its blockers. */
+function carve(mask,n,rand,bias){
+  const left=mask.map(m=>m?0:-1),out=mask.map(()=>-1);
+  let count=mask.filter(Boolean).length;
+  while(count--){
+    const opts=[];let total=0;
+    for(let i=0;i<n*n;i++){
+      if(left[i]<0)continue;
+      for(let d=0;d<4;d++){
+        if(!clearPath(left,n,i,d))continue;
+        let x=i%n+DX[d],y=(i/n|0)+DY[d],b=0;
+        while(x>=0&&y>=0&&x<n&&y<n){if(mask[y*n+x])b++;x+=DX[d];y+=DY[d]}
+        const w=Math.pow(1+b,bias);total+=w;opts.push([i,d,w]);
+      }
+    }
+    let r=rand()*total,k=0;
+    while(k<opts.length-1&&(r-=opts[k][2])>0)k++;
+    out[opts[k][0]]=opts[k][1];left[opts[k][0]]=-1;
+  }
+  return out;
+}
+/* easy: start mostly free. Otherwise hill-climb: re-aim one arrow at a time and keep
+   the change only if the board is still solvable and fewer arrows are free at once. */
+function generate(seed,n,shape,iters){
+  const mask=shape.replace(/\//g,'').split('').map(ch=>ch==='#');
+  const rand=rng(seed),cells=carve(mask,n,rand,iters?1.5:-2.5);
+  const idx=cells.map((v,i)=>v>=0?i:-1).filter(i=>i>=0);
+  const cost=r=>r.firstFree+3*idx.length/r.waves;
+  let s=solve(cells,n),c=cost(s);
+  for(let k=0;k<iters;k++){
+    const i=idx[rand()*idx.length|0],old=cells[i];
+    cells[i]=(old+1+(rand()*3|0))%4;
+    const t=solve(cells,n);                       // null = unsolvable, so rejected
+    if(t&&cost(t)<=c){s=t;c=cost(t)}else cells[i]=old;
+  }
+  return{n,cells,blocked:1-s.firstFree/idx.length,waves:s.waves,count:idx.length};
+}
+function levelDef(lv){
+  const bands=[[1,4,5],[5,15,6],[16,45,7],[46,75,8],[76,100,9]];
+  const [a,b,n]=bands.find(x=>lv<=x[1]);
+  const list=SHAPES[n];
+  if(lv<5)return generate(lv*7919+13,n,list[lv-1],0);
+  // fuller shapes unlock as the band progresses
+  const open=Math.min(list.length,2+Math.floor((lv-a)/(b-a+1)*(list.length-1)));
+  return generate(lv*7919+13,n,list[lv===100?list.length-1:(lv-a)%open],150+lv*6); // finale uses the fullest shape
+}
+function todayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function dailyDef(key){return generate(key,6,DAILY[Math.floor(rng(key)()*DAILY.length)],250)}
+
+/* ===== Save ===== */
+const KEY='rangoliTeer.v1';
+const save={unlocked:1,stars:{},best:{},daily:{},sound:true,challenge:false,hints:3,done:0,lang:'en',vibrate:true,name:'',dp:''};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(save.layout!==2){save.layout=2;save.best={}} // old best times belong to the old, easier boards
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+
+/* ===== Sound ===== */
+let ac=null;
+function tone(f,end,dur,vol,delay=0,type='sine'){
+  if(!save.sound)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+const popSound=k=>{const f=330*Math.pow(2,[0,2,4,7,9,12,14,16][k%8]/12);tone(f*1.6,f,.13,.16)};
+const softSound=()=>tone(170,120,.16,.12,0,'triangle');
+const winSound=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.45,.11,i*.13));
+
+/* ===== DOM ===== */
+const $=id=>document.getElementById(id);
+/* ===== Language (default English, Hindi in Settings) ===== */
+const STR={
+en:{title:'Rangoli<br>Teer Puzzle',play:'▶ Play',daily:'Daily Challenge',levels:'Levels',choose:'Choose a Level',how:'How to Play',guest:'👤 Guest',
+soundOn:'🔊 Sound: ON',soundOff:'🔇 Sound: OFF',vibeOn:'📳 Vibration: ON',vibeOff:'📴 Vibration: OFF',
+modeOn:'⏱ Challenge Mode: ON',modeOff:'⏱ Challenge Mode: OFF',modeToast:'Now every level is timed.',
+undo:'↶ Undo<small>Last move</small>',hint:'💡 Hint',restart:'⟳ Restart<small>Start again</small>',
+left:n=>'Arrows left: '+n,level:n=>'Level '+n,hintsLeft:n=>'Left: '+n,hintAd:'Watch an ad',
+tapFree:'Tap an arrow whose path is clear.',par:t=>'⭐⭐⭐ Finish within '+t+'.',blocked:'This arrow is blocked.',tapGlow:'Tap the glowing arrow.',
+win:'Well Done!',share:'Challenge Your Friends',again:'Play Again',home:'Home',next:'Next Level',seeLevels:'See Levels',
+askT:'Free Hint',askP:'Watch a short ad and get one hint.',watchAd:'Watch Ad',notNow:'Not Now',
+copyL:'Press and hold this message to copy it:',ok:'OK',adT:'Advertisement',adP:'Just a moment…',
+copied:'Copied! Now send it on WhatsApp.',time:'Time: ',best:'Best: ',record:' New record!',
+fast:'Super fast!',whyHints:'Use fewer hints to win more stars.',whyHint:'For 3 stars: finish fast with no hints.',
+whySlow:t=>'For 3 stars: finish within '+t+'.',whyMiss:'For 3 stars: tap fewer blocked arrows.',allDone:' You finished all 100 levels!',
+shareMsg:(w,st,tm)=>'🪔 Rangoli Teer Puzzle 🪔\nI finished '+w+' with '+'⭐'.repeat(st)+'!'+tm+'\nCan you do it? 🎯',
+settings:'⚙️ Settings',language:'Language',profile:'👤 Profile',reset:'Reset Progress',resetSure:'Tap again to delete all progress',resetDone:'Progress deleted. Fresh start!',close:'Close',
+profT:'👤 Profile',profP:'Write your name. It stays only on this phone — no password, nothing is sent anywhere.',
+namePh:'Your name',saveName:'Save Name',nameSaved:'Name saved on this phone.',dpChoose:'📷 Choose Photo',dpRemove:'Remove',dpSaved:'Photo saved on this phone.',dpBad:'That photo could not be read. Try another.',google:'Sign in with Google',
+googleSoon:'Google login is coming soon. For now, play with your guest profile — your progress is safe on this phone.',
+howT:'How to Play',howP:'Tap an arrow whose path is clear — it will fly out. If the path is blocked, the arrow shakes. Remove all arrows to finish the level. Use Hint if you get stuck, Undo to take back a move, and finish fast with no hints to win 3 stars!',gotIt:'Got It!'},
+hi:{title:'रंगोली<br>तीर पहेली',play:'▶ खेलो',daily:'आज का चैलेंज',levels:'लेवल',choose:'लेवल चुनो',how:'कैसे खेलें',guest:'👤 मेहमान',
+soundOn:'🔊 आवाज़: चालू',soundOff:'🔇 आवाज़: बंद',vibeOn:'📳 कंपन: चालू',vibeOff:'📴 कंपन: बंद',
+modeOn:'⏱ चैलेंज मोड: चालू',modeOff:'⏱ चैलेंज मोड: बंद',modeToast:'अब हर लेवल में समय गिना जाएगा।',
+undo:'↶ वापस<small>पिछली चाल</small>',hint:'💡 संकेत',restart:'⟳ फिर से<small>शुरू करो</small>',
+left:n=>'बचे तीर: '+n,level:n=>'लेवल '+n,hintsLeft:n=>'बचे: '+n,hintAd:'विज्ञापन से',
+tapFree:'जिस तीर का रास्ता खाली है, उसे छुओ।',par:t=>'⭐⭐⭐ के लिए '+t+' के अंदर पूरा करो।',blocked:'इस तीर का रास्ता बंद है।',tapGlow:'चमकते तीर को छुओ।',
+win:'शाबाश!',share:'दोस्तों को चुनौती भेजो',again:'फिर खेलो',home:'घर',next:'अगला लेवल',seeLevels:'लेवल देखो',
+askT:'मुफ़्त संकेत',askP:'एक छोटा विज्ञापन देखो और एक संकेत पाओ।',watchAd:'विज्ञापन देखो',notNow:'अभी नहीं',
+copyL:'इस संदेश को दबाकर रखो और कॉपी करो:',ok:'ठीक है',adT:'विज्ञापन',adP:'बस एक पल…',
+copied:'कॉपी हो गया! अब WhatsApp पर भेजो।',time:'समय: ',best:'सबसे अच्छा: ',record:' नया रिकॉर्ड!',
+fast:'बहुत तेज़!',whyHints:'कम संकेत लोगे तो ज़्यादा तारे मिलेंगे।',whyHint:'3 तारे: बिना संकेत, जल्दी पूरा करो।',
+whySlow:t=>'3 तारे: '+t+' के अंदर पूरा करो।',whyMiss:'3 तारे: गलत तीर कम छुओ।',allDone:' आपने सारे 100 लेवल पूरे कर लिए!',
+shareMsg:(w,st,tm)=>'🪔 रंगोली तीर पहेली 🪔\nमैंने '+w+' '+'⭐'.repeat(st)+' के साथ पूरा किया!'+tm+'\nक्या आप कर सकते हो? 🎯',
+settings:'⚙️ सेटिंग',language:'भाषा',profile:'👤 प्रोफ़ाइल',reset:'प्रगति मिटाओ',resetSure:'सारी प्रगति मिटाने के लिए फिर दबाओ',resetDone:'प्रगति मिट गई। नई शुरुआत!',close:'बंद करो',
+profT:'👤 प्रोफ़ाइल',profP:'अपना नाम लिखो। यह सिर्फ़ इस phone में रहेगा — कोई password नहीं, कुछ भी बाहर नहीं भेजा जाता।',
+namePh:'तुम्हारा नाम',saveName:'नाम सेव करो',nameSaved:'नाम इस phone में सेव हो गया।',dpChoose:'📷 फ़ोटो चुनो',dpRemove:'हटाओ',dpSaved:'फ़ोटो इस phone में सेव हो गई।',dpBad:'वह फ़ोटो नहीं खुली। दूसरी चुनो।',google:'Google से साइन इन करो',
+googleSoon:'Google login जल्द आ रहा है। अभी guest profile से खेलो — तुम्हारी प्रगति इस phone में सुरक्षित है।',
+howT:'कैसे खेलें',howP:'जिस तीर का रास्ता खाली है, उसे छुओ — वो बाहर उड़ जाएगा। रास्ता बंद हो तो तीर हिलेगा। सारे तीर निकालो, लेवल पूरा। अटको तो संकेत लो, गलती हो तो वापस दबाओ, और बिना संकेत तेज़ पूरा करो तो 3 तारे मिलेंगे!',gotIt:'समझ गया!'}};
+const t=k=>STR[save.lang==='hi'?'hi':'en'][k];
+function buzz(ms){if(save.vibrate&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function applyLang(){
+  document.documentElement.lang=save.lang==='hi'?'hi':'en';
+  $('homeTitle').innerHTML=t('title');$('playBtn').textContent=t('play');$('levelsBtn').textContent=t('levels');
+  $('levelsTitle').textContent=t('choose');$('howBtn').textContent=t('how');
+  $('undoBtn').innerHTML=t('undo');$('restartBtn').innerHTML=t('restart');
+  $('hintBtn').innerHTML=t('hint')+'<small id="hintCount"></small>';
+  $('winTitle').textContent=t('win');$('shareBtn').textContent=t('share');$('againBtn').textContent=t('again');$('winHome').textContent=t('home');
+  $('askTitle').textContent=t('askT');$('askText').textContent=t('askP');$('adYes').textContent=t('watchAd');$('adNo').textContent=t('notNow');
+  $('copyLabel').textContent=t('copyL');$('copyClose').textContent=t('ok');
+  $('adTitle').textContent=t('adT');$('adText').textContent=t('adP');
+  $('setTitle').textContent=t('settings');$('langLabel').textContent=t('language');$('setHow').textContent=t('how');
+  $('setProfile').textContent=t('profile');$('settingsClose').textContent=t('close');
+  $('resetBtn').textContent=t('reset');resetArmed=false;
+  $('profTitle').textContent=t('profT');$('profText').textContent=t('profP');$('nameInput').placeholder=t('namePh');
+  $('saveName').textContent=t('saveName');$('dpChoose').textContent=t('dpChoose');$('dpRemove').textContent=t('dpRemove');$('googleBtn').textContent=t('google');$('profileClose').textContent=t('close');
+  $('howTitle').textContent=t('howT');$('howText').textContent=t('howP');$('howClose').textContent=t('gotIt');
+  $('langEn').classList.toggle('sel',save.lang!=='hi');$('langHi').classList.toggle('sel',save.lang==='hi');
+  renderHome();if(S)updateUI();
+}
+let resetArmed=false;
+const board=$('board'),layer=document.createElement('canvas');
+let ctx=board.getContext('2d'),layerKey='',boardNo=0,fx=$('fx'),fctx=fx.getContext('2d');
+let screen='home',S=null,size=300,pad=8,cell=40,sprites=[],raf=0,flying=[],petals=[],busy=false,session=0;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dpr=Math.min(window.devicePixelRatio||1,2);
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function closeModals(){for(const id of ['win','ask','copyBox','settings','profile','how'])$(id).classList.remove('on');petals=[];fctx.clearRect(0,0,fx.width,fx.height)}
+function show(name){
+  closeModals();
+  if(name!=='game'){session++;S=null;flying=[]}
+  screen=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===name));
+  if(name==='home')renderHome();
+  if(name==='levels')renderLevels();
+}
+function go(name){ // keeps the Android back button inside the game
+  if(screen==='home'&&name!=='home')try{history.pushState(1,'')}catch(e){}
+  show(name);
+}
+function goHome(){if(history.state)history.back();else show('home')}
+addEventListener('popstate',()=>show('home'));
+
+function renderHome(){
+  $('soundBtn').textContent=save.sound?t('soundOn'):t('soundOff');
+  $('setSound').textContent=save.sound?t('soundOn'):t('soundOff');
+  $('setVibe').textContent=save.vibrate?t('vibeOn'):t('vibeOff');
+  $('modeBtn').textContent=save.challenge?t('modeOn'):t('modeOff');
+  $('profileName').textContent=save.name?(save.dp?save.name:'👤 '+save.name):t('guest');
+  const pd=$('profileDp');if(save.dp){pd.src=save.dp;pd.style.display='block'}else pd.style.display='none';
+  const d=save.daily[todayKey()];
+  $('dailyBtn').textContent=t('daily')+(d?' '+'★'.repeat(d):'');
+}
+function renderLevels(){
+  const g=$('grid');g.textContent='';let cur;
+  for(let i=1;i<=100;i++){
+    const b=document.createElement('button'),s=save.stars[i]||0;
+    b.className='lv'+(i===save.unlocked&&!s?' cur':'');
+    b.disabled=i>save.unlocked;
+    b.innerHTML=(b.disabled?'🔒':i)+'<small>'+(b.disabled?i:'★'.repeat(s)+'☆'.repeat(3-s))+'</small>';
+    b.onclick=()=>start(i);
+    if(i===save.unlocked)cur=b;
+    g.appendChild(b);
+  }
+  g.scrollTop=cur?cur.offsetTop-g.offsetTop-150:0;
+}
+
+/* ===== Play ===== */
+function start(level,daily){
+  const key=daily?todayKey():0;
+  const def=daily?dailyDef(key):levelDef(level);
+  go('game');session++;
+  S={level,daily,key,n:def.n,cells:def.cells.slice(),total:def.count,left:def.count,history:[],hint:-1,hintsUsed:0,misses:0,combo:0,
+     ms:0,last:performance.now(),timed:save.challenge,won:false,cursor:-1,shake:{}};
+  flying=[];
+  $('msg').textContent=(!daily&&level===1)?t('tapFree'):t('par')(fmt(parMs(def.count)));
+  updateUI();resize();
+}
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function updateUI(){
+  if(!S)return;
+  const name=S.daily?t('daily'):t('level')(S.level);
+  $('title').innerHTML=name+'<small>'+t('left')(S.left)+(S.timed?' • ⏱ '+fmt(S.ms):'')+'</small>';
+  $('undoBtn').disabled=!S.history.length||S.won;
+  $('hintBtn').disabled=$('restartBtn').disabled=S.won;
+  $('hintCount').textContent=save.hints>0?t('hintsLeft')(save.hints):t('hintAd');
+}
+setInterval(()=>{ // timer counts up; pauses when hidden or an overlay is open
+  if(!S||S.won)return;
+  const now=performance.now();
+  if(!document.hidden&&!document.querySelector('.modal.on'))S.ms+=now-S.last;
+  S.last=now;
+  if(S.timed)updateUI();
+},250);
+document.addEventListener('visibilitychange',()=>{if(S)S.last=performance.now()});
+
+function tap(i){
+  if(!S||S.won||busy||S.cells[i]<0)return;
+  const d=S.cells[i];
+  if(clearPath(S.cells,S.n,i,d)){
+    S.cells[i]=-1;S.left--;S.history.push([i,d]);
+    if(S.hint===i)S.hint=-1;
+    flying.push({i,d,t:performance.now()});
+    popSound(S.combo++);buzz(15);
+    $('msg').textContent='';
+    if(!S.left)win();
+  }else{
+    S.misses++;S.combo=0;S.shake[i]=performance.now();softSound();
+    buzz([30,40,30]);$('msg').textContent=t('blocked');
+  }
+  updateUI();draw();
+}
+function undo(){
+  if(!S||S.won||!S.history.length)return;
+  const [i,d]=S.history.pop();
+  S.cells[i]=d;S.left++;S.hint=-1;S.combo=0;
+  flying=flying.filter(f=>f.i!==i);
+  tone(260,390,.12,.1);updateUI();draw();
+}
+function revealHint(){
+  const free=[];
+  S.cells.forEach((d,i)=>{if(d>=0&&clearPath(S.cells,S.n,i,d))free.push(i)});
+  if(!free.length)return;
+  S.hint=free[0];S.hintsUsed++;
+  tone(880,1320,.25,.1);
+  $('msg').textContent=t('tapGlow');
+  updateUI();draw();
+}
+function askHint(){
+  if(!S||S.won||busy)return;
+  if(S.hint>=0){draw();return}
+  if(save.hints>0){save.hints--;persist();revealHint()}
+  else $('ask').classList.add('on');
+}
+function rewardedHint(){
+  $('ask').classList.remove('on');
+  const id=session;busy=true;
+  showRewardedAd(ok=>{busy=false;if(ok&&S&&id===session)revealHint()});
+}
+const parMs=total=>Math.max(20,Math.round(total*1.1))*1000;
+/* 3: fast, no hint (and not by tapping everything). 1: 3 or more hints. Else 2. */
+function starCount(){
+  if(S.hintsUsed>=3)return 1;
+  if(!S.hintsUsed&&S.ms<=parMs(S.total)&&S.misses<=Math.max(3,S.total/4))return 3;
+  return 2;
+}
+function win(){
+  S.won=true;
+  const now=performance.now();if(!document.hidden)S.ms+=now-S.last;S.last=now;
+  const id=session,st=starCount();
+  let record='';
+  if(S.daily)save.daily={[S.key]:Math.max(st,save.daily[S.key]||0)};
+  else{
+    save.stars[S.level]=Math.max(st,save.stars[S.level]||0);
+    save.unlocked=Math.max(save.unlocked,Math.min(100,S.level+1));
+  }
+  if(S.timed){
+    const k=S.daily?'d'+S.key:S.level,old=save.best[k];
+    if(!old||S.ms<old){save.best[k]=S.ms;record=old?t('record'):''}
+    record=t('time')+fmt(S.ms)+' • '+t('best')+fmt(save.best[k])+'.'+record;
+  }
+  save.done++;persist();
+  S.stars=st;
+  setTimeout(()=>{
+    if(!S||id!==session)return;
+    $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+    let why=st===3?t('fast'):S.hintsUsed>=3?t('whyHints'):S.hintsUsed?t('whyHint'):S.ms>parMs(S.total)?t('whySlow')(fmt(parMs(S.total))):t('whyMiss');
+    $('winText').textContent=(record||t('time')+fmt(S.ms))+' '+why+(S.level===100&&!S.daily?t('allDone'):'');
+    $('nextBtn').textContent=(S.daily||S.level===100)?t('seeLevels'):t('next');
+    $('win').classList.add('on');
+    winSound();buzz([60,60,60,60,140]);confetti();
+  },650);
+}
+/* Interstitial only when leaving a win screen, after every 5th completion. */
+function afterWin(action){
+  if(busy)return;
+  const id=session;
+  closeModals();
+  if(save.done>=5){
+    save.done=0;persist();busy=true;
+    showInterstitial().then(()=>{busy=false;if(id===session)action()});
+  }else action();
+}
+function share(){
+  const what=S.daily?t('daily'):t('level')(S.level);
+  let msg=t('shareMsg')(what,S.stars,S.timed?' '+t('time')+fmt(S.ms):'');
+  if(/^https?:$/.test(location.protocol))msg+='\n'+location.href;
+  const manual=()=>{$('copyText').value=msg;$('copyBox').classList.add('on')};
+  const ok=()=>toast(t('copied'));
+  const legacy=()=>{
+    const t=document.createElement('textarea');t.value=msg;t.style.position='fixed';t.style.opacity=0;
+    document.body.appendChild(t);t.select();
+    let done=false;try{done=document.execCommand('copy')}catch(e){}
+    t.remove();done?ok():manual();
+  };
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(msg).then(ok,legacy);else legacy();
+}
+
+/* ===== Drawing ===== */
+/* Real arrow pointing up, centred on 0,0 in a 100-unit cell:
+   sharp metal head (phal), long wooden shaft (danda), feather fletching (pankh).
+   Rotated for the other three directions. */
+function poly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath()}
+/* One feather vane: a swept leaf from the shaft outwards and down */
+function vane(g,side,y0,len,wid){
+  g.beginPath();
+  g.moveTo(side*3,y0);
+  g.quadraticCurveTo(side*(3+len*.75),y0+wid*.15,side*(3+len),y0+wid);
+  g.quadraticCurveTo(side*(3+len*.45),y0+wid*.92,side*3,y0+wid*.72);
+  g.closePath();
+}
+function arrowSilhouette(g){
+  poly(g,[[0,-49],[18,-19],[5,-24],[-5,-24],[-18,-19]]);g.fill();      // head
+  g.fillRect(-5,-26,10,70);                                              // shaft
+  for(const side of[-1,1])for(let k=0;k<3;k++){vane(g,side,10+k*10,26-k*3,15);g.fill()} // feathers
+}
+function drawRealArrow(g,[light,main,dark]){
+  g.lineJoin='round';
+  /* --- Feather fletching (pankh) in rangoli colours, behind the shaft --- */
+  for(const side of[-1,1])for(let k=0;k<3;k++){
+    const y0=10+k*10,len=27-k*3,wid=16;
+    const fg=g.createLinearGradient(side*3,y0,side*(3+len),y0+wid);
+    fg.addColorStop(0,dark);fg.addColorStop(.45,main);fg.addColorStop(1,light);
+    vane(g,side,y0,len,wid);g.fillStyle=fg;g.fill();
+    g.lineWidth=1.6;g.strokeStyle=dark;g.stroke();
+    g.beginPath();g.moveTo(side*4,y0+2);                                 // feather barbs
+    for(let b=1;b<=3;b++){const t=b/4;g.moveTo(side*(3+len*t*.8),y0+wid*t*.55);g.lineTo(side*(3+len*t*.45),y0+wid*(.25+t*.6))}
+    g.lineWidth=1.1;g.strokeStyle='rgba(255,255,255,.45)';g.stroke();
+  }
+  /* --- Wooden shaft (danda) with grain and round shading --- */
+  const wood=g.createLinearGradient(-5,0,5,0);
+  wood.addColorStop(0,'#5d3a17');wood.addColorStop(.32,'#a9743a');wood.addColorStop(.52,'#d9a55e');wood.addColorStop(.78,'#8a5a2b');wood.addColorStop(1,'#4a2c10');
+  g.beginPath();g.roundRect(-5,-27,10,72,4);g.fillStyle=wood;g.fill();
+  g.lineWidth=1.4;g.strokeStyle='rgba(58,32,8,.8)';g.stroke();
+  g.beginPath();                                                          // wood grain
+  for(const x of[-2.4,.2,2.6]){g.moveTo(x,-22);g.bezierCurveTo(x+1.2,-4,x-1.2,16,x+.6,40)}
+  g.lineWidth=.9;g.strokeStyle='rgba(70,40,12,.5)';g.stroke();
+  g.fillStyle='rgba(255,240,210,.75)';g.fillRect(-2.2,-24,1.7,64);       // shaft shine
+  /* --- Thread binding where head and feathers meet the shaft --- */
+  for(const y of[-27,6,40]){
+    g.fillStyle='#7a1420';g.fillRect(-5.6,y,11.2,4.6);
+    g.fillStyle='rgba(255,190,90,.85)';
+    for(let x=-5;x<5;x+=2.4)g.fillRect(x,y,1.1,4.6);
+  }
+  /* --- Sharp metal head (phal) with ridge and shine --- */
+  const metal=g.createLinearGradient(-18,-49,18,-19);
+  metal.addColorStop(0,'#f4f7fa');metal.addColorStop(.38,'#c9d4de');metal.addColorStop(.55,'#8fa3b5');metal.addColorStop(.78,'#e6edf3');metal.addColorStop(1,'#6d8091');
+  poly(g,[[0,-49],[18,-19],[5,-24],[-5,-24],[-18,-19]]);
+  g.fillStyle=metal;g.fill();g.lineWidth=1.8;g.strokeStyle='#46586a';g.stroke();
+  poly(g,[[0,-49],[18,-19],[5,-24],[0,-27]]);g.fillStyle='rgba(40,60,80,.28)';g.fill(); // shaded half
+  g.beginPath();g.moveTo(0,-48);g.lineTo(0,-25);                          // centre ridge
+  g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.9)';g.stroke();
+  g.beginPath();g.moveTo(-3,-44);g.lineTo(-10,-25);                       // edge shine
+  g.lineWidth=2.4;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();
+  /* --- Nock at the tail --- */
+  g.fillStyle='#3a2208';g.fillRect(-1.6,42,3.2,4);
+}
+function canvas(w){const c=document.createElement('canvas');c.width=c.height=Math.max(1,Math.ceil(w));return c}
+/* Sprites are drawn once per resize, so frames stay cheap.
+   Each covers 1.3 cells to leave room for shadow. */
+function arrowSprite(px,d,col){
+  const c=canvas(px*1.3),g=c.getContext('2d');
+  g.scale(px/100,px/100);g.translate(65,62);g.rotate(d*Math.PI/2);
+  drawRealArrow(g,col);
+  return c;
+}
+function shadowSprite(px,d){
+  const c=canvas(px*1.3),g=c.getContext('2d'),off=c.width*2;
+  g.scale(px/100,px/100);g.translate(65,62);
+  g.shadowColor='rgba(60,15,5,.55)';g.shadowBlur=px*.09;g.shadowOffsetX=off; // only the soft shadow lands on canvas
+  g.save();g.translate(-off*100/px,0);g.rotate(d*Math.PI/2);g.fillStyle='#000';arrowSilhouette(g);g.restore();
+  return c;
+}
+let shadows=[],bg=null;
+function makeSprites(){
+  const px=cell*dpr;
+  sprites=COLORS.map(col=>[0,1,2,3].map(d=>arrowSprite(px,d,col)));
+  shadows=[0,1,2,3].map(d=>shadowSprite(px,d));
+}
+/* Soft rangoli on a cream floor, with a glowing diya in each corner */
+function makeBoard(){
+  bg=canvas(size*dpr);bg.id=++boardNo;
+  const g=bg.getContext('2d');g.scale(dpr,dpr);
+  const h=size/2,floor=g.createRadialGradient(h,h,0,h,h,h*1.3);
+  floor.addColorStop(0,'#fff8e6');floor.addColorStop(1,'#eac9a0');
+  g.fillStyle=floor;rr(g,0,0,size,size,18);g.fill();
+  g.save();g.translate(h,h);
+  [[16,.90,.09,'#e8327f'],[16,.70,.11,'#2f8a2c'],[12,.50,.12,'#ff9d00'],[8,.29,.12,'#d9261c'],[8,.13,.08,'#e8327f']].forEach(([n,r,l,col],k)=>{
+    for(let i=0;i<n;i++){
+      g.save();g.rotate((i+(k%2)/2)*Math.PI*2/n);g.globalAlpha=.2;g.fillStyle=col;
+      g.beginPath();g.ellipse(0,-r*h,l*h*.55,l*h,0,0,7);g.fill();
+      g.globalAlpha=.55;g.fillStyle='#fff';g.beginPath();g.arc(0,-r*h,size*.006,0,7);g.fill();g.restore();
+    }
+  });
+  g.globalAlpha=.35;g.strokeStyle='#b4541a';g.lineWidth=1.5;g.setLineDash([2,6]);
+  for(const r of [.2,.4,.6,.8,.99]){g.beginPath();g.arc(0,0,r*h,0,7);g.stroke()}
+  g.restore();
+  g.strokeStyle='#ffbb00';g.lineWidth=3;rr(g,2,2,size-4,size-4,16);g.stroke();
+  const r=Math.min(cell*.5,size*.075);
+  for(const x of [pad+r,size-pad-r])for(const y of [pad+r,size-pad-r]){
+    const glow=g.createRadialGradient(x,y-r*.3,0,x,y-r*.3,r*1.9);
+    glow.addColorStop(0,'rgba(255,170,0,.85)');glow.addColorStop(1,'rgba(255,140,0,0)');
+    g.fillStyle=glow;g.beginPath();g.arc(x,y-r*.3,r*1.9,0,7);g.fill();
+    g.fillStyle='#a8431f';g.beginPath();g.moveTo(x-r*.8,y+r*.1);g.quadraticCurveTo(x,y+r*.4,x+r*.8,y+r*.1);g.quadraticCurveTo(x+r*.45,y+r*.8,x,y+r*.8);g.quadraticCurveTo(x-r*.45,y+r*.8,x-r*.8,y+r*.1);g.fill();
+    g.fillStyle='#ff7a00';g.beginPath();g.moveTo(x,y-r*.8);g.quadraticCurveTo(x+r*.45,y+r*.2,x,y+r*.2);g.quadraticCurveTo(x-r*.45,y+r*.2,x,y-r*.8);g.fill();
+    g.fillStyle='#fff3a8';g.beginPath();g.ellipse(x,y-r*.05,r*.11,r*.22,0,0,7);g.fill();
+  }
+}
+/* lift 0..1 raises the arrow: it grows a little and its shadow drops further away */
+function drawArrow(i,d,cx,cy,lift){
+  const w=cell*1.3,tilt=((i*37)%11-5)*.018;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+  const sx=cell*(.04+.07*lift),sy=cell*(.12+.16*lift);
+  ctx.drawImage(shadows[d],-w*.5+sx,-w*.477+sy,w,w);
+  const k=1+.14*lift;ctx.scale(k,k);
+  ctx.drawImage(sprites[colorOf(i,S.n)][d],-w*.5,-w*.477-cell*.1*lift,w,w);
+  ctx.restore();
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const colorOf=(i,n)=>{const c=(n-1)/2;return Math.floor(Math.max(Math.abs(i%n-c),Math.abs((i/n|0)-c))+(n%2?0:-.5)+.01)%COLORS.length};
+function resize(){
+  fx.width=innerWidth;fx.height=innerHeight;
+  if(!S)return;
+  const w=$('wrap');
+  const next=Math.floor(Math.max(180,Math.min(w.clientWidth,w.clientHeight,540)));
+  if(next===size&&board.width)return; /* same size: never shift the board */
+  size=next;
+  pad=5;cell=(size-pad*2)/S.n;
+  board.style.width=board.style.height=size+'px';
+  board.width=board.height=layer.width=layer.height=Math.round(size*dpr);
+  makeSprites();makeBoard();draw();
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,60));
+document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.grid,.card'))e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+function draw(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){
+  raf=0;
+  let more=false;
+  if(S){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const centre=i=>[pad+(i%S.n+.5)*cell,pad+((i/S.n|0)+.5)*cell];
+    // resting arrows are cached in one layer, repainted only when the set of resting arrows changes
+    const moving=[];let key=bg.id+':';
+    for(let i=0;i<S.cells.length;i++){
+      if(S.cells[i]<0){key+='.';continue}
+      if(now-S.shake[i]<360||S.hint===i||S.cursor===i){moving.push(i);key+='m'}else key+=S.cells[i];
+    }
+    if(key!==layerKey){
+      layerKey=key;
+      const main=ctx;ctx=layer.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);ctx.drawImage(bg,0,0,size,size);
+      for(let i=0;i<S.cells.length;i++)if(S.cells[i]>=0&&!moving.includes(i))drawArrow(i,S.cells[i],...centre(i),0);
+      ctx=main;
+    }
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,board.width,board.height);ctx.drawImage(layer,0,0);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    for(const i of moving){
+      const d=S.cells[i];
+      let [x,y]=centre(i);
+      const age=now-S.shake[i];
+      if(age<360){const o=Math.sin(age/28)*cell*.11*(1-age/360);x+=DX[d]*o;y+=DY[d]*o;more=true}
+      if(S.hint===i||S.cursor===i){
+        const p=S.hint===i?(Math.sin(now/170)+1)/2:0;
+        ctx.beginPath();ctx.arc(x,y,cell*(.5+p*.07),0,7);
+        ctx.fillStyle='rgba(30,120,255,.3)';ctx.fill();ctx.strokeStyle='#1257c9';ctx.lineWidth=2+p*3;ctx.stroke();
+        if(S.hint===i)more=true;
+      }
+      drawArrow(i,d,x,y,0);
+    }
+    flying=flying.filter(f=>now-f.t<520);
+    for(const f of flying){
+      const age=Math.max(0,now-f.t),lift=Math.min(1,age/130),p=Math.max(0,(age-110)/410),dist=p*p*size;
+      const [x,y]=centre(f.i);
+      ctx.globalAlpha=1-p*p*p;
+      drawArrow(f.i,f.d,x+DX[f.d]*dist,y+DY[f.d]*dist,lift);
+      ctx.globalAlpha=1;more=true;
+    }
+  }
+  if(petals.length){
+    const dt=Math.min(40,now-(frame.last||now))/1000;
+    fctx.clearRect(0,0,fx.width,fx.height);
+    petals=petals.filter(p=>p.y<fx.height+20);
+    for(const p of petals){
+      p.y+=p.vy*dt;p.a+=p.spin*dt;
+      fctx.save();fctx.translate(p.x+Math.sin(p.a)*14,p.y);fctx.rotate(p.a);fctx.fillStyle=p.c;
+      fctx.beginPath();fctx.ellipse(0,0,p.r,p.r*.55,0,0,7);fctx.fill();fctx.restore();
+    }
+    if(!petals.length)fctx.clearRect(0,0,fx.width,fx.height);
+    more=true;
+  }
+  frame.last=now;
+  if(more)draw();else frame.last=0;
+}
+function confetti(){
+  if(reduceMotion)return;
+  petals=Array.from({length:70},()=>({x:Math.random()*fx.width,y:-Math.random()*fx.height*.7,vy:130+Math.random()*150,a:Math.random()*6,spin:1+Math.random()*3,r:6+Math.random()*7,c:['#ffb000','#ff7a14','#ffd23c','#e8540c'][Math.random()*4|0]}));
+  draw();
+}
+
+/* ===== Input ===== */
+board.addEventListener('pointerdown',e=>{
+  if(!S)return;e.preventDefault();
+  const r=board.getBoundingClientRect();
+  const x=Math.floor((e.clientX-r.left-pad)/cell),y=Math.floor((e.clientY-r.top-pad)/cell);
+  S.cursor=-1;
+  if(x>=0&&y>=0&&x<S.n&&y<S.n)tap(y*S.n+x);
+  draw();
+});
+addEventListener('keydown',e=>{
+  if(screen!=='game'||!S||document.querySelector('.modal.on'))return;
+  const k=e.key.toLowerCase(),m={arrowup:0,arrowright:1,arrowdown:2,arrowleft:3}[k];
+  if(m!==undefined){
+    e.preventDefault();
+    if(S.cursor<0)S.cursor=(S.n*S.n)>>1;
+    else{const x=(S.cursor%S.n+DX[m]+S.n)%S.n,y=((S.cursor/S.n|0)+DY[m]+S.n)%S.n;S.cursor=y*S.n+x}
+    draw();
+  }else if((k==='enter'||k===' ')&&S.cursor>=0&&(document.activeElement===board||document.activeElement===document.body)){e.preventDefault();tap(S.cursor)}
+  else if(k==='h')askHint();
+  else if(k==='u')undo();
+});
+function toggleSound(){save.sound=!save.sound;persist();renderHome();popSound(3)}
+$('playBtn').onclick=()=>start(save.unlocked);
+$('dailyBtn').onclick=()=>start(0,true);
+$('levelsBtn').onclick=()=>go('levels');
+$('modeBtn').onclick=()=>{save.challenge=!save.challenge;persist();renderHome();if(save.challenge)toast(t('modeToast'))};
+$('soundBtn').onclick=toggleSound;
+$('settingsBtn').onclick=$('settingsBtn2').onclick=()=>{renderHome();$('settings').classList.add('on')};
+$('settingsClose').onclick=()=>$('settings').classList.remove('on');
+$('setSound').onclick=toggleSound;
+$('setVibe').onclick=()=>{save.vibrate=!save.vibrate;persist();renderHome();buzz(40)};
+$('langEn').onclick=()=>{save.lang='en';persist();applyLang()};
+$('langHi').onclick=()=>{save.lang='hi';persist();applyLang()};
+$('howBtn').onclick=()=>$('how').classList.add('on');
+$('setHow').onclick=()=>{$('settings').classList.remove('on');$('how').classList.add('on')};
+$('howClose').onclick=()=>$('how').classList.remove('on');
+function showDp(){const pv=$('dpPreview'),fb=$('dpFallback');if(save.dp){pv.src=save.dp;pv.style.display='block';fb.style.display='none'}else{pv.style.display='none';fb.style.display='flex'}$('dpRemove').style.display=save.dp?'':'none'}
+function openProfile(){$('nameInput').value=save.name||'';$('googleMsg').textContent='';showDp();$('profile').classList.add('on')}
+$('dpChoose').onclick=()=>$('dpInput').click();
+$('dpRemove').onclick=()=>{save.dp='';persist();showDp();renderHome()};
+$('dpInput').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+    save.dp=c.toDataURL('image/jpeg',.82);persist();showDp();renderHome();toast(t('dpSaved'))};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast(t('dpBad'))};
+  img.src=url};
+$('profileBtn').onclick=openProfile;
+$('setProfile').onclick=()=>{$('settings').classList.remove('on');openProfile()};
+$('profileClose').onclick=()=>$('profile').classList.remove('on');
+$('saveName').onclick=()=>{save.name=$('nameInput').value.trim().slice(0,24);persist();renderHome();toast(t('nameSaved'));$('profile').classList.remove('on')};
+$('googleBtn').onclick=()=>{$('googleMsg').textContent=t('googleSoon')};
+$('resetBtn').onclick=()=>{
+  if(!resetArmed){resetArmed=true;$('resetBtn').textContent=t('resetSure');return}
+  const keep={lang:save.lang,sound:save.sound,vibrate:save.vibrate,name:save.name,dp:save.dp};
+  Object.assign(save,{unlocked:1,stars:{},best:{},daily:{},challenge:false,hints:3,done:0},keep);
+  persist();resetArmed=false;$('resetBtn').textContent=t('reset');
+  $('settings').classList.remove('on');show('home');toast(t('resetDone'));
+};
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=goHome);
+$('undoBtn').onclick=undo;
+$('hintBtn').onclick=askHint;
+$('restartBtn').onclick=()=>{
+  if(!S||S.won||busy)return;
+  const {level,daily,hintsUsed,misses}=S;
+  start(level,daily);S.hintsUsed=hintsUsed;S.misses=misses; // restarting does not reset the star count
+};
+$('adYes').onclick=rewardedHint;
+$('adNo').onclick=()=>$('ask').classList.remove('on');
+$('nextBtn').onclick=()=>{const {level,daily}=S;afterWin(()=>(daily||level===100)?show('levels'):start(level+1))};
+$('againBtn').onclick=()=>{const {level,daily}=S;afterWin(()=>start(level,daily))};
+$('winHome').onclick=()=>afterWin(goHome);
+$('shareBtn').onclick=share;
+$('copyClose').onclick=()=>$('copyBox').classList.remove('on');
+
+/* Home-screen rangoli */
+(function(){
+  let h='';
+  [[8,88,15,'#ee4f8b'],[8,68,13,'#3a9d55'],[8,46,13,'#ffc21f']].forEach(([n,r,s,c],k)=>{
+    for(let i=0;i<n;i++)h+='<ellipse rx="'+s*.65+'" ry="'+s+'" fill="'+c+'" transform="rotate('+(i*45+k*22.5)+') translate(0 '+-r+')"/>';
+  });
+  h+='<circle r="32" fill="#fff0d2"/><path d="M0-24L17-4H7V20H-7V-4H-17Z" fill="#e0362f"/>';
+  $('logo').innerHTML=h;
+})();
+applyLang();
+</script>
+</body>
+</html>

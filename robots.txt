@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Hosting ke baad neeche apni asli website ka address daalo:
+Sitemap: https://rkrkgaming.github.io/rangoli-teer-puzzle/sitemap.xml
